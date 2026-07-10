@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Echo Garden</title>
+  
+  <!-- PWA мета-теги для iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Echo Garden" />
+  
+  <!-- PWA манифест (встроенный) -->
+  <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkVjaG8gR2FyZGVuIiwKICAic2hvcnRfbmFtZSI6ICJFY2hvIEdhcmRlbiIsCiAgImRlc2NyaXB0aW9uIjogItCS0YvRgNCw0YHRgtC4INGB0LLQvtC5INGB0LDQtCIsCiAgInN0YXJ0X3VybCI6ICIvIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGIwZTEyIiwKICAidGhlbWVfY29sb3IiOiAiI2Y1YzU0MiIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDUxMiA1MTInPjxyZWN0IHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJyBmaWxsPScjMGIwZTEyJy8+PHRleHQgeD0nMjU2JyB5PScyNzInIGZvbnQtc2l6ZT0nMjUwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nc2Fucy1zZXJpZicgZmlsbD0nI2Y1YzU0Mic+4pq9PC90ZXh0Pjwvc3ZnPg==",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iIzBiMGUxMiIvPjx0ZXh0IHg9IjEyOCIgeT0iMTM2IiBmb250LXNpemU9IjE1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiNmNWM1NDIiPvCamTwvdGV4dD48L3N2Zz4=",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}" />
+
+  <style>
+    /* ====== СТИЛИ ====== */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background: #0b0e12; display: flex; justify-content: center; align-items: center; padding: 16px; background-image: radial-gradient(ellipse at 20% 50%, #1a1f2a 0%, #080a0f 100%); overflow: hidden; }
+    .game-wrapper { max-width: 480px; width: 100%; height: 700px; background: rgba(18, 22, 28, 0.92); backdrop-filter: blur(8px); border-radius: 48px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.15); position: relative; overflow: hidden; display: flex; flex-direction: column; transition: background 0.8s ease, border-color 0.8s ease; z-index: 10; }
+    #particles-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; border-radius: 48px; }
+    .game-wrapper.night-mode { background: rgba(8, 12, 20, 0.95) !important; border-color: #2a4a6a; box-shadow: 0 0 40px rgba(0, 20, 60, 0.4); }
+    .game-wrapper.premium-bg { background: radial-gradient(ellipse at 30% 20%, #1e3d5c, #0a1620); border-color: #f5c542; box-shadow: 0 0 60px rgba(245, 197, 66, 0.15); }
+    .game-wrapper.premium-bg.night-mode { background: radial-gradient(ellipse at 30% 20%, #0a1a2a, #03080e) !important; }
+    #loadingScreen { position: absolute; inset: 0; z-index: 200; background: radial-gradient(ellipse at 50% 30%, #1e2a3a, #0a0e14); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 48px; transition: opacity 0.6s ease, visibility 0.6s ease; padding: 30px; text-align: center; }
+    #loadingScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #loadingScreen .logo { font-size: 44px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 20px; background: linear-gradient(135deg, #f5d77b, #f5c542, #d4a017); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px rgba(245, 197, 66, 0.2); animation: glow 2s ease-in-out infinite alternate; }
+    @keyframes glow { 0% { text-shadow: 0 0 20px rgba(245,197,66,0.2); } 100% { text-shadow: 0 0 60px rgba(245,197,66,0.5); } }
+    #loadingScreen .joke-text { font-size: 14px; color: #b8c4d0; max-width: 280px; line-height: 1.6; margin-bottom: 30px; font-style: italic; -webkit-text-fill-color: #b8c4d0; }
+    #loadingScreen .joke-text strong { color: #f5c542; -webkit-text-fill-color: #f5c542; }
+    #loadingScreen .progress-container { width: 220px; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; margin-bottom: 12px; border: 1px solid rgba(255,215,0,0.15); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+    #loadingScreen .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f5c542, #f5d77b, #f5c542); border-radius: 10px; transition: width 0.08s linear; box-shadow: 0 0 20px rgba(245, 197, 66, 0.3); }
+    #loadingScreen .progress-text { color: #b8c4d0; font-size: 18px; font-weight: 300; letter-spacing: 2px; -webkit-text-fill-color: #b8c4d0; }
+    #loadingScreen .progress-text span { font-weight: 700; color: #f5c542; -webkit-text-fill-color: #f5c542; }
+    #mainMenu { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background: radial-gradient(ellipse at 30% 40%, #1f2a3a, #0b1118); position: relative; z-index: 1; }
+    #mainMenu::before { content: ''; position: absolute; inset: 0; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.04"><path d="M70 120 Q90 90 110 120 T150 100" stroke="%23f5c542" fill="none" stroke-width="2"/><circle cx="40" cy="50" r="3" fill="%23f5c542"/><circle cx="160" cy="30" r="5" fill="%23f5c542"/><circle cx="180" cy="130" r="4" fill="%23f5c542"/></svg>'); background-size: 200px 200px; pointer-events: none; }
+    .menu-logo { font-size: 42px; font-weight: 900; letter-spacing: 3px; background: linear-gradient(135deg, #f5d77b, #f5c542, #d4a017); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px rgba(245, 197, 66, 0.2); margin-bottom: 4px; text-transform: uppercase; animation: glow 3s ease-in-out infinite alternate; }
+    .menu-sub { font-size: 12px; font-weight: 300; color: #8a9aa8; letter-spacing: 6px; text-transform: uppercase; margin-bottom: 30px; }
+    .menu-grid { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 280px; }
+    .menu-btn { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,215,0,0.2); border-radius: 16px; padding: 14px 20px; color: #c8d4e0; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: 0.2s; text-shadow: 0 2px 4px rgba(0,0,0,0.3); backdrop-filter: blur(4px); }
+    .menu-btn:hover { background: rgba(255,215,0,0.08); border-color: #f5c542; transform: scale(1.02); }
+    .menu-btn .icon { font-size: 28px; width: 40px; text-align: center; }
+    .menu-btn .label { flex: 1; text-align: left; }
+    .menu-btn .badge { background: rgba(245,197,66,0.15); padding: 2px 12px; border-radius: 30px; font-size: 12px; color: #f5c542; border: 1px solid rgba(245,197,66,0.2); }
+    .play-btn { margin-top: 20px; background: linear-gradient(145deg, #f5c542, #d4a017); border: none; border-radius: 60px; padding: 16px 40px; font-size: 24px; font-weight: 800; color: #1a1f2a; cursor: pointer; box-shadow: 0 8px 0 #a87d10, 0 8px 30px rgba(245,197,66,0.3); transition: 0.1s linear; display: flex; align-items: center; gap: 12px; letter-spacing: 2px; text-transform: uppercase; z-index: 1; }
+    .play-btn:hover { transform: translateY(-4px); box-shadow: 0 12px 0 #a87d10, 0 12px 40px rgba(245,197,66,0.4); }
+    .play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #a87d10; }
+    .screen { display: none; flex: 1; flex-direction: column; background: rgba(13, 20, 28, 0.7); backdrop-filter: blur(4px); border-radius: 48px; overflow: hidden; padding: 16px 18px; position: relative; z-index: 1; }
+    .screen.active { display: flex; }
+    .screen-header { display: flex; align-items: center; gap: 16px; padding: 8px 0 16px; border-bottom: 1px solid rgba(255,215,0,0.1); margin-bottom: 16px; flex-shrink: 0; }
+    .screen-header .back-btn { background: rgba(255,255,255,0.05); border: 1px solid #3d6b55; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #c6e0d0; transition: 0.2s; flex-shrink: 0; }
+    .screen-header .back-btn:hover { background: rgba(255,255,255,0.12); border-color: #7dae8f; }
+    .screen-header .title { font-size: 20px; font-weight: 700; color: #d7efe2; }
+    .screen-header .nectar-balance { margin-left: auto; background: rgba(0,0,0,0.3); padding: 4px 14px; border-radius: 60px; border: 1px solid #5b8c72; display: flex; align-items: center; gap: 6px; font-weight: 700; color: #f7e9b0; font-size: 16px; }
+    .screen-content { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d6b55 transparent; display: flex; flex-direction: column; gap: 12px; }
+    .screen-content::-webkit-scrollbar { width: 5px; }
+    .screen-content::-webkit-scrollbar-track { background: transparent; }
+    .screen-content::-webkit-scrollbar-thumb { background: #3d6b55; border-radius: 10px; }
+    .garden-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .garden-plant { background: rgba(20, 45, 35, 0.6); border-radius: 20px; padding: 12px 10px 14px; border: 1px solid #2a5a44; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; transition: 0.3s; backdrop-filter: blur(2px); animation: plantAppear 0.4s ease; }
+    @keyframes plantAppear { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    .garden-plant.epic { border: 2px solid #b8865b; box-shadow: 0 0 30px rgba(184, 134, 91, 0.2); }
+    .garden-plant .plant-icon { font-size: 42px; margin-bottom: 4px; transition: 0.3s; }
+    .garden-plant .plant-icon.grow { animation: growPulse 0.5s ease; }
+    @keyframes growPulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+    .garden-plant .plant-name { font-weight: 600; color: #eaf5ed; font-size: 14px; margin-bottom: 2px; }
+    .garden-plant .plant-progress { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin: 6px 0 8px; border: 1px solid rgba(255,255,255,0.05); }
+    .garden-plant .plant-progress .fill { height: 100%; background: linear-gradient(90deg, #4c8b6b, #f5c542); border-radius: 10px; transition: width 0.5s ease; }
+    .garden-plant .plant-status { font-size: 11px; color: #98bba9; margin-bottom: 6px; }
+    .garden-plant .action-btn { background: #3d6b55; border: none; padding: 4px 14px; border-radius: 40px; color: #fff; font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 0 #1f3b30; width: 100%; }
+    .garden-plant .action-btn:hover { background: #5a8f73; transform: translateY(-2px); }
+    .garden-plant .action-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1f3b30; }
+    .garden-plant .action-btn:disabled { opacity: 0.4; transform: none; box-shadow: 0 2px 0 #1f3b30; cursor: not-allowed; }
+    .garden-plant .action-btn.harvest { background: #f5c542; color: #1f3b30; box-shadow: 0 2px 0 #b88f2a; }
+    .garden-plant .action-btn.harvest:hover { background: #f5d77b; }
+    .garden-plant .flower-badge { position: absolute; top: -6px; right: -6px; background: #f5c542; color: #1f3b30; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 30px; box-shadow: 0 2px 8px rgba(245,197,66,0.3); animation: flowerPulse 1.5s ease-in-out infinite; }
+    @keyframes flowerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .garden-limit-info { text-align: center; font-size: 13px; color: #98bba9; padding: 4px; background: rgba(0,0,0,0.2); border-radius: 12px; margin-bottom: 8px; }
+    .garden-premium-bg .screen-content { background: radial-gradient(ellipse at 30% 30%, rgba(30, 60, 90, 0.4), rgba(10, 20, 30, 0.7)); border-radius: 20px; padding: 12px; }
+    .garden-premium-bg .garden-plant { border-color: #f5c542; box-shadow: 0 0 30px rgba(245, 197, 66, 0.1); }
+    .watering-can { background: rgba(20, 45, 35, 0.6); border-radius: 20px; padding: 12px 16px; border: 1px solid #2a5a44; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .watering-can .can-info { display: flex; align-items: center; gap: 12px; }
+    .watering-can .can-info .icon { font-size: 32px; }
+    .watering-can .can-info .label { color: #d4ece0; font-weight: 500; }
+    .watering-can .can-info .cooldown { color: #98bba9; font-size: 13px; }
+    .watering-can .can-status { font-weight: 600; font-size: 14px; }
+    .watering-can .can-status.ready { color: #7bcb9a; }
+    .watering-can .can-status.cooldown { color: #d4a06a; }
+    .watering-can .charges { color: #f7e9b0; font-size: 14px; font-weight: 600; }
+    .shop-section { margin-bottom: 16px; }
+    .shop-section .section-title { font-size: 18px; font-weight: 700; color: #d7efe2; margin-bottom: 10px; border-bottom: 2px solid #2a5a44; padding-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .shop-item, .legendary-item { background: rgba(20, 45, 35, 0.6); border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #2a5a44; transition: 0.2s; }
+    .shop-item:hover, .legendary-item:hover { border-color: #4f8f72; }
+    .legendary-item { border: 2px solid #b8865b; }
+    .shop-item .info, .legendary-item .info { display: flex; flex-direction: column; gap: 2px; }
+    .shop-item .info .name, .legendary-item .info .name { font-weight: 600; color: #eaf5ed; }
+    .shop-item .info .sub, .legendary-item .info .sub { font-size: 12px; color: #98bba9; display: flex; gap: 10px; flex-wrap: wrap; }
+    .shop-item .price, .legendary-item .price { background: #2f5b45; padding: 4px 14px; border-radius: 60px; font-weight: 700; color: #f7e9b0; border: 1px solid #7dae8f; white-space: nowrap; }
+    .shop-item .buy-btn, .legendary-item .buy-btn { background: #4c8b6b; border: none; padding: 4px 18px; border-radius: 60px; color: #fff; font-weight: 700; cursor: pointer; transition: 0.2s; box-shadow: 0 3px 0 #23523b; }
+    .shop-item .buy-btn:hover, .legendary-item .buy-btn:hover { background: #5ea57f; transform: translateY(-2px); }
+    .shop-item .buy-btn:active, .legendary-item .buy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #23523b; }
+    .legendary-item .buy-btn { background: #b8865b; box-shadow: 0 3px 0 #6b4c2f; }
+    .legendary-item .buy-btn:hover { background: #d49c6a; }
+    .legendary-item .price { background: #6b4c2f; border-color: #b8865b; color: #f5d7b0; }
+    .subscription-banner { background: rgba(245, 197, 66, 0.08); border: 2px solid #f5c542; border-radius: 20px; padding: 16px; margin: 4px 0 12px 0; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+    .subscription-banner .info .title { font-weight: 700; color: #f5c542; font-size: 20px; margin-bottom: 6px; }
+    .subscription-banner .info .desc { font-size: 15px; color: #d4ece0; line-height: 1.6; }
+    .subscription-banner .info .desc ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+    .subscription-banner .info .desc ul li { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .subscription-banner .info .desc ul li::before { content: "✅"; flex-shrink: 0; font-size: 16px; }
+    .subscription-banner .sub-btn { align-self: flex-end; background: #f5c542; border: none; padding: 8px 24px; border-radius: 60px; font-weight: 700; font-size: 16px; color: #1f3b30; cursor: pointer; box-shadow: 0 3px 0 #b88f2a; transition: 0.1s; flex-shrink: 0; }
+    .subscription-banner .sub-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #b88f2a; }
+    .subscription-banner .sub-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b88f2a; }
+    .cross-grid { display: flex; flex-direction: column; gap: 14px; margin-bottom: 12px; }
+    .cross-card { background: rgba(20, 45, 35, 0.6); border-radius: 16px; padding: 14px 16px; border: 2px solid #b8865b; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; transition: 0.3s; }
+    .cross-card:hover { border-color: #d49c6a; }
+    .cross-card::after { content: '⭐'; position: absolute; right: 12px; top: 8px; font-size: 28px; opacity: 0.15; }
+    .cross-card .top { display: flex; align-items: center; justify-content: space-between; }
+    .cross-card .info { display: flex; flex-direction: column; gap: 2px; }
+    .cross-card .info .name { font-size: 18px; font-weight: 700; color: #f5d7b0; }
+    .cross-card .info .recipe { font-size: 13px; color: #b8d5c2; }
+    .cross-card .info .recipe span { color: #f7e9b0; font-weight: 600; }
+    .cross-card .info .bonus { font-size: 13px; color: #f5c542; font-weight: 600; margin-top: 2px; }
+    .cross-card .info .chance { font-size: 12px; color: #98bba9; margin-top: 1px; }
+    .cross-card .info .grow-time { font-size: 12px; color: #98bba9; }
+    .cross-card .cross-btn { background: #b8865b; border: none; padding: 6px 20px; border-radius: 60px; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 3px 0 #6b4c2f; transition: 0.2s; white-space: nowrap; flex-shrink: 0; }
+    .cross-card .cross-btn:hover { background: #d49c6a; transform: translateY(-2px); }
+    .cross-card .cross-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b4c2f; }
+    .cross-card .cross-btn:disabled { opacity: 0.4; transform: none; box-shadow: 0 3px 0 #6b4c2f; cursor: not-allowed; }
+    .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .stat-box { background: rgba(0,0,0,0.25); border-radius: 16px; padding: 14px; text-align: center; border: 1px solid #2a5a44; }
+    .stat-box .value { font-size: 26px; font-weight: 700; color: #f7e9b0; }
+    .stat-box .label { font-size: 13px; color: #98bba9; }
+    .profile-avatar-wrapper { position: relative; display: inline-block; cursor: default; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+    .profile-avatar-wrapper .avatar-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #2a4c3a; border: 2px solid #5b8c72; border-radius: 50%; font-size: 36px; position: relative; z-index: 1; }
+    .profile-avatar-wrapper.premium-ring::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #f5c542, #d4a017, #f5c542); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 4s linear infinite; z-index: 0; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .profile-name-wrapper { display: flex; align-items: center; gap: 8px; }
+    .profile-name { font-size: 20px; font-weight: 700; color: #eaf5ed; }
+    .edit-icon { font-size: 18px; color: #7fa08c; cursor: pointer; transition: 0.2s; line-height: 1; }
+    .edit-icon:hover { color: #f5c542; transform: scale(1.2); }
+    .settings-group { display: flex; flex-direction: column; gap: 12px; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(42, 90, 68, 0.3); }
+    .setting-row .label { color: #d4ece0; font-weight: 500; }
+    .toggle { width: 48px; height: 28px; background: #1f3b30; border-radius: 60px; position: relative; cursor: pointer; border: 1px solid #3d6b55; transition: 0.2s; flex-shrink: 0; }
+    .toggle.active { background: #4c8b6b; border-color: #7dae8f; }
+    .toggle .knob { width: 22px; height: 22px; background: #b8d5c2; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: 0.25s; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .toggle.active .knob { left: 24px; background: #f7e9b0; }
+    .footer-note { text-align: center; color: #3d6b55; font-size: 11px; padding: 8px 0; border-top: 1px solid rgba(42, 90, 68, 0.2); margin-top: 8px; flex-shrink: 0; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; border-radius: 48px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #1f3b30; padding: 30px 28px; border-radius: 32px; max-width: 320px; width: 90%; text-align: center; border: 1px solid #5b8c72; box-shadow: 0 30px 60px rgba(0,0,0,0.8); animation: popIn 0.2s ease; }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-box .modal-title { font-size: 20px; font-weight: 700; color: #f7e9b0; margin-bottom: 12px; }
+    .modal-box .modal-text { color: #b8d5c2; margin-bottom: 16px; }
+    .modal-box .modal-input { width: 100%; padding: 10px 16px; border-radius: 30px; border: 1px solid #3d6b55; background: rgba(0,0,0,0.3); color: #eaf5ed; font-size: 16px; margin-bottom: 16px; outline: none; }
+    .modal-box .modal-input:focus { border-color: #7dae8f; }
+    .modal-box .avatar-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
+    .modal-box .avatar-option { font-size: 32px; cursor: pointer; padding: 6px 10px; border-radius: 12px; border: 2px solid transparent; transition: 0.2s; background: rgba(255,255,255,0.05); }
+    .modal-box .avatar-option:hover { border-color: #7dae8f; background: rgba(255,255,255,0.1); }
+    .modal-box .avatar-option.selected { border-color: #f5c542; background: rgba(245, 197, 66, 0.15); }
+    .modal-box .modal-btn { background: #4c8b6b; border: none; padding: 10px 32px; border-radius: 60px; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #23523b; transition: 0.1s; margin: 0 6px; }
+    .modal-box .modal-btn:hover { background: #5ea57f; }
+    .modal-box .modal-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #23523b; }
+    .modal-box .modal-btn.danger { background: #8b4c4c; box-shadow: 0 3px 0 #5a2f2f; }
+    .modal-box .modal-btn.danger:hover { background: #a55e5e; }
+    .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+    .hidden { display: none !important; }
+    .dev-btn { background: linear-gradient(145deg, #8b4c4c, #5a2f2f); border: none; padding: 8px 16px; border-radius: 60px; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #3d1f1f; transition: 0.2s; margin-top: 8px; }
+    .dev-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #3d1f1f; }
+    .dev-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3d1f1f; }
+  </style>
+</head>
+<body>
+<div class="game-wrapper" id="app">
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ====== ЗАГРУЗОЧНЫЙ ЭКРАН ====== -->
+  <div id="loadingScreen">
+    <div class="logo">ECHO GARDEN</div>
+    <div class="joke-text" id="jokeText">Эксперты долго считали, что молния притягивается к высоким объектам, однако новое исследование показывает, что молния притягивается к <strong>высоким HP</strong>.</div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text">Загрузка <span id="progressPercent">0</span>%</div>
+  </div>
+
+  <!-- ====== МОДАЛЬНОЕ ОКНО ====== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-title" id="modalTitle">Сообщение</div>
+      <div id="modalBody"><div class="modal-text" id="modalText">Текст</div></div>
+      <div class="modal-actions" id="modalActions"><button class="modal-btn" id="modalBtnOk">ОК</button></div>
+    </div>
+  </div>
+
+  <!-- ====== ГЛАВНОЕ МЕНЮ ====== -->
+  <div id="mainMenu">
+    <div class="menu-logo">🌱 ECHO GARDEN</div>
+    <div class="menu-sub">✦ grow your garden ✦</div>
+    <div class="menu-grid">
+      <div class="menu-btn" data-screen="shop"><span class="icon">🛒</span><span class="label">Магазин</span><span class="badge">NEW</span></div>
+      <div class="menu-btn" data-screen="cross"><span class="icon">🧬</span><span class="label">Скрещивание</span><span class="badge">✨</span></div>
+      <div class="menu-btn" data-screen="profile"><span class="icon">👤</span><span class="label">Профиль</span><span class="badge">3</span></div>
+      <div class="menu-btn" data-screen="settings"><span class="icon">⚙️</span><span class="label">Настройки</span><span class="badge">⚡</span></div>
+    </div>
+    <button class="play-btn" id="playBtn">▶ Играть</button>
+  </div>
+
+  <!-- ====== САД ====== -->
+  <div class="screen" id="screenGarden">
+    <div class="screen-header">
+      <button class="back-btn" data-back="main">🏠</button>
+      <span class="title">🌿 Мой сад</span>
+      <div class="nectar-balance">🍯 <span id="gardenNectar">500</span></div>
+    </div>
+    <div class="screen-content">
+      <div class="watering-can" id="wateringCan">
+        <div class="can-info">
+          <span class="icon">💧</span>
+          <div>
+            <div class="label">Лейка</div>
+            <div class="cooldown" id="cooldownDisplay">Готова</div>
+            <div class="charges">Зарядов: <span id="chargesDisplay">10</span></div>
+          </div>
+        </div>
+        <div class="can-status" id="canStatus">✅ Готова</div>
+      </div>
+      <div class="garden-limit-info" id="gardenLimitInfo">Грядок: 5 / 5</div>
+      <div class="garden-grid" id="gardenContainer"></div>
+      <div class="footer-note">🌱 поливай, расти, собирай нектар</div>
+    </div>
+  </div>
+
+  <!-- ====== МАГАЗИН ====== -->
+  <div class="screen" id="screenShop">
+    <div class="screen-header">
+      <button class="back-btn" data-back="main">🏠</button>
+      <span class="title">🛒 Магазин</span>
+      <div class="nectar-balance">🍯 <span id="shopNectar">500</span></div>
+    </div>
+    <div class="screen-content">
+      <div id="shopContainer"></div>
+      <div class="subscription-banner">
+        <div class="info">
+          <div class="title">👑 Садовник Плюс</div>
+          <div class="desc"><ul><li>+1 дополнительная грядка (5→6)</li><li>Лейка заряжается в 2 раза быстрее (1ч вместо 2ч)</li><li>+50% нектара со всех растений</li><li>Эксклюзивный фон сада каждый месяц</li><li>Уведомления без рекламы</li></ul></div>
+        </div>
+        <button class="sub-btn" id="subscribeBtn">Оформить</button>
+      </div>
+      <div class="footer-note">🌱 поливай, расти, собирай нектар</div>
+    </div>
+  </div>
+
+  <!-- ====== СКРЕЩИВАНИЕ ====== -->
+  <div class="screen" id="screenCross">
+    <div class="screen-header">
+      <button class="back-btn" data-back="main">🏠</button>
+      <span class="title">🧬 Скрещивание</span>
+      <div class="nectar-balance">🍯 <span id="crossNectar">500</span></div>
+    </div>
+    <div class="screen-content">
+      <div class="cross-grid" id="crossContainer"></div>
+      <div class="footer-note">🌱 поливай, расти, собирай нектар</div>
+    </div>
+  </div>
+
+  <!-- ====== ПРОФИЛЬ ====== -->
+  <div class="screen" id="screenProfile">
+    <div class="screen-header">
+      <button class="back-btn" data-back="main">🏠</button>
+      <span class="title">👤 Профиль</span>
+      <div class="nectar-balance">🍯 <span id="profileNectar">500</span></div>
+    </div>
+    <div class="screen-content">
+      <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+        <div class="profile-avatar-wrapper" id="avatarWrapper"><div class="avatar-img" id="avatarDisplay">🌱</div></div>
+        <div><div class="profile-name-wrapper"><span class="profile-name" id="playerNameDisplay">Садовник</span><span class="edit-icon" id="editProfileBtn">✏️</span></div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-box"><div class="value" id="statNectar">500</div><div class="label">🍯 Нектар</div></div>
+        <div class="stat-box"><div class="value" id="statPlants">0</div><div class="label">🌱 Растений</div></div>
+        <div class="stat-box"><div class="value" id="statCrosses">3</div><div class="label">✨ Скрещиваний</div></div>
+        <div class="stat-box"><div class="value" id="statDays">0</div><div class="label">🏆 Дней подряд</div></div>
+      </div>
+      <div style="margin-top:12px; background:rgba(0,0,0,0.2); border-radius:16px; padding:12px; border:1px solid #2a5a44; display:flex; gap:12px; flex-wrap:wrap;">
+        <span style="background:rgba(0,0,0,0.2); padding:4px 12px; border-radius:30px; border:1px solid #2a5a44; color:#b8d5c2;" id="subStatus">🌿 Подписка: нет</span>
+        <span style="background:rgba(0,0,0,0.2); padding:4px 12px; border-radius:30px; border:1px solid #2a5a44; color:#b8d5c2;" id="weatherProfile">🌦️ Погода: Дождь</span>
+      </div>
+      <div class="footer-note">🌱 поливай, расти, собирай нектар</div>
+    </div>
+  </div>
+
+  <!-- ====== НАСТРОЙКИ ====== -->
+  <div class="screen" id="screenSettings">
+    <div class="screen-header">
+      <button class="back-btn" data-back="main">🏠</button>
+      <span class="title">⚙️ Настройки</span>
+      <div class="nectar-balance">🍯 <span id="settingsNectar">500</span></div>
+    </div>
+    <div class="screen-content">
+      <div class="settings-group">
+        <div class="setting-row"><span class="label">🔊 Звук</span><div class="toggle active" data-setting="sound"><div class="knob"></div></div></div>
+        <div class="setting-row"><span class="label">🎵 Музыка</span><div class="toggle" data-setting="music"><div class="knob"></div></div></div>
+        <div class="setting-row"><span class="label">🔔 Уведомления</span><div class="toggle active" data-setting="notify" id="notifyToggle"><div class="knob"></div></div></div>
+        <div class="setting-row"><span class="label">🌙 Ночной режим</span><div class="toggle" data-setting="night" id="nightToggle"><div class="knob"></div></div></div>
+        <div class="setting-row"><span class="label">📱 Вибрация</span><div class="toggle active" data-setting="vibration"><div class="knob"></div></div></div>
+        <div class="setting-row"><span class="label">🌿 Автополив</span><div class="toggle" data-setting="autowater" id="autowaterToggle"><div class="knob"></div></div></div>
+        <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+          <button class="buy-btn" id="logoutBtn" style="background:#6b4c3a; box-shadow:0 3px 0 #3d2a1f;">Выйти</button>
+          <button class="buy-btn" id="saveBtn" style="background:#4c8b6b;">Сохранить</button>
+          <button class="dev-btn" id="devUnlockBtn">🔓 Разблокировать всё (Dev)</button>
+        </div>
+        <div style="text-align:center; margin-top:12px; color:#3d6b55; font-size:12px;">Версия 2.5.0 PWA</div>
+      </div>
+      <div class="footer-note">🌱 поливай, расти, собирай нектар</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  (function() {
+    // ====== ШУТКИ ======
+    const jokes = [
+      'Эксперты долго считали, что молния притягивается к высоким объектам, однако новое исследование показывает, что молния притягивается к <strong>высоким HP</strong>.',
+      'Согласно исследованиям, 80% садоводов поливают растения, а остальные 20% поливают <strong>свои проблемы</strong>.',
+      'Учёные выяснили: если долго смотреть на кактус, он начинает <strong>колоться</strong> в ответ.',
+      'Растения общаются через корни. Они обсуждают <strong>ваши поливочные навыки</strong>.',
+      'Статистика: 9 из 10 растений предпочитают <strong>фильтрованную воду</strong>. Оставшееся — просто засушливые.',
+      'Почему цветы всегда счастливы? Потому что они <strong>не платят налоги</strong>.',
+    ];
+    function getRandomJoke() { return jokes[Math.floor(Math.random() * jokes.length)]; }
+
+    // ====== ЗАГРУЗКА ======
+    const loadingScreen = document.getElementById('loadingScreen');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+    const jokeText = document.getElementById('jokeText');
+    jokeText.innerHTML = getRandomJoke();
+
+    let loadProgress = 0;
+    const loadInterval = setInterval(() => {
+      loadProgress += Math.floor(Math.random() * 10) + 5;
+      if (loadProgress > 100) loadProgress = 100;
+      progressBar.style.width = loadProgress + '%';
+      progressPercent.textContent = loadProgress;
+      if (loadProgress === 100) {
+        clearInterval(loadInterval);
+        setTimeout(() => {
+          loadingScreen.classList.add('hidden');
+          document.getElementById('mainMenu').style.display = 'flex';
+          initParticles();
+          loadGame();
+          registerServiceWorker(); // Регистрируем SW после загрузки
+        }, 400);
+      }
+    }, 40);
+
+    // ====== ЧАСТИЦЫ ======
+    function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+      const particles = [];
+      for (let i = 0; i < 50; i++) {
+        particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2 + 1, dx: (Math.random() - 0.5) * 0.5, dy: (Math.random() - 0.5) * 0.5, opacity: Math.random() * 0.5 + 0.2 });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.dx; p.y += p.dy;
+          if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 197, 66, ${p.opacity})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+      window.addEventListener('resize', () => {
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = canvas.parentElement.offsetHeight;
+      });
+    }
+
+    // ====== ЗВУКИ ======
+    let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'water') { osc.frequency.value = 800; gain.gain.value = 0.1; osc.start(); osc.stop(audioCtx.currentTime + 0.1); }
+        else if (type === 'flower') { osc.frequency.value = 1200; gain.gain.value = 0.15; osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
+        else if (type === 'click') { osc.frequency.value = 600; gain.gain.value = 0.08; osc.start(); osc.stop(audioCtx.currentTime + 0.05); }
+        else if (type === 'harvest') { osc.frequency.value = 1000; gain.gain.value = 0.12; osc.start(); osc.stop(audioCtx.currentTime + 0.2); }
+      } catch(e) {}
+    }
+
+    // ====== PWA: Service Worker ======
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'echo-garden-v3';
+          const urlsToCache = ['./', './index.html'];
+          self.addEventListener('install', e => {
+            e.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)).then(() => self.skipWaiting())
+            );
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(
+              caches.keys().then(keys => Promise.all(
+                keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+              )).then(() => self.clients.claim())
+            );
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(
+              caches.match(e.request).then(r => r || fetch(e.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl, { scope: './' })
+          .then(() => console.log('✅ Service Worker (PWA) зарегистрирован'))
+          .catch(err => console.log('⚠️ SW регистрация не удалась:', err));
+      }
+    }
+
+    // ====== СОСТОЯНИЕ ======
+    let gameState = {
+      nectar: 500,
+      plants: [],
+      hasSubscription: false,
+      crossCount: 3,
+      plantIdCounter: 0,
+      playerName: 'Садовник',
+      playerAvatar: '🌱',
+      currentWeather: null,
+      wateringCanCharges: 10,
+      wateringCanCooldown: 0,
+      autoWaterEnabled: false,
+      autoWaterInterval: null,
+    };
+
+    // ====== ЗАГРУЗКА/СОХРАНЕНИЕ ======
+    function saveGame() {
+      try {
+        const data = {
+          nectar: gameState.nectar,
+          plants: gameState.plants,
+          hasSubscription: gameState.hasSubscription,
+          crossCount: gameState.crossCount,
+          plantIdCounter: gameState.plantIdCounter,
+          playerName: gameState.playerName,
+          playerAvatar: gameState.playerAvatar,
+          wateringCanCharges: gameState.wateringCanCharges,
+          wateringCanCooldown: gameState.wateringCanCooldown,
+          autoWaterEnabled: gameState.autoWaterEnabled,
+        };
+        localStorage.setItem('echoGardenSave', JSON.stringify(data));
+      } catch(e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem('echoGardenSave');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        gameState.nectar = data.nectar || 500;
+        gameState.plants = data.plants || [];
+        gameState.hasSubscription = data.hasSubscription || false;
+        gameState.crossCount = data.crossCount || 3;
+        gameState.plantIdCounter = data.plantIdCounter || 0;
+        gameState.playerName = data.playerName || 'Садовник';
+        gameState.playerAvatar = data.playerAvatar || '🌱';
+        gameState.wateringCanCharges = data.wateringCanCharges !== undefined ? data.wateringCanCharges : 10;
+        gameState.wateringCanCooldown = data.wateringCanCooldown || 0;
+        gameState.autoWaterEnabled = data.autoWaterEnabled || false;
+        if (gameState.hasSubscription && gameState.autoWaterEnabled) {
+          startAutoWater();
+        }
+        updateAllUI();
+        if (gameState.autoWaterEnabled) {
+          document.getElementById('autowaterToggle').classList.add('active');
+        } else {
+          document.getElementById('autowaterToggle').classList.remove('active');
+        }
+      } catch(e) {}
+    }
+
+    // ====== ДАННЫЕ ДЛЯ СКРЕЩИВАНИЯ ======
+    const crossRecipes = [
+      { result: { name: 'Звёздный лотос', icon: '⭐' }, parents: ['Ночная роза', 'Светящийся мох'], chance: 0.55, reward: 420, growMinutes: 4 },
+      { result: { name: 'Кристальная лилия', icon: '💎' }, parents: ['Ледяной тюльпан', 'Ромашка'], chance: 0.50, reward: 450, growMinutes: 6 },
+      { result: { name: 'Огненный бамбук', icon: '🔥' }, parents: ['Кактус', 'Подсолнух'], chance: 0.30, reward: 550, growMinutes: 8 },
+      { result: { name: 'Радужный папоротник', icon: '🌈' }, parents: ['Папоротник', 'Грибо-цветок'], chance: 0.10, reward: 700, growMinutes: 10 }
+    ];
+
+    // ====== DOM ======
+    const mainMenu = document.getElementById('mainMenu');
+    const screenGarden = document.getElementById('screenGarden');
+    const screenShop = document.getElementById('screenShop');
+    const screenCross = document.getElementById('screenCross');
+    const screenProfile = document.getElementById('screenProfile');
+    const screenSettings = document.getElementById('screenSettings');
+    const gardenContainer = document.getElementById('gardenContainer');
+    const gardenLimitInfo = document.getElementById('gardenLimitInfo');
+    const shopContainer = document.getElementById('shopContainer');
+    const crossContainer = document.getElementById('crossContainer');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalBox = document.getElementById('modalBox');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const modalBody = document.getElementById('modalBody');
+    const modalActions = document.getElementById('modalActions');
+    const modalBtnOk = document.getElementById('modalBtnOk');
+    const autowaterToggle = document.getElementById('autowaterToggle');
+    const notifyToggle = document.getElementById('notifyToggle');
+    const nightToggle = document.getElementById('nightToggle');
+    const avatarWrapper = document.getElementById('avatarWrapper');
+    const avatarDisplay = document.getElementById('avatarDisplay');
+    const playerNameDisplay = document.getElementById('playerNameDisplay');
+    const editProfileBtn = document.getElementById('editProfileBtn');
+    const appWrapper = document.getElementById('app');
+    const weatherProfile = document.getElementById('weatherProfile');
+    const playBtn = document.getElementById('playBtn');
+    const cooldownDisplay = document.getElementById('cooldownDisplay');
+    const canStatus = document.getElementById('canStatus');
+    const chargesDisplay = document.getElementById('chargesDisplay');
+    const gardenNectar = document.getElementById('gardenNectar');
+    const shopNectar = document.getElementById('shopNectar');
+    const crossNectar = document.getElementById('crossNectar');
+    const profileNectar = document.getElementById('profileNectar');
+    const settingsNectar = document.getElementById('settingsNectar');
+    const devUnlockBtn = document.getElementById('devUnlockBtn');
+
+    // ====== ПОГОДА ======
+    const weatherOptions = [
+      { icon: '☀️', text: 'Солнечно', bonus: '+2🍯/ч' },
+      { icon: '🌧️', text: 'Дождь', bonus: '+5🍯/ч' },
+      { icon: '⛅', text: 'Облачно', bonus: '+3🍯/ч' },
+      { icon: '🌨️', text: 'Снег', bonus: '+1🍯/ч' },
+      { icon: '🌤️', text: 'Ясно', bonus: '+4🍯/ч' },
+      { icon: '🌪️', text: 'Ветрено', bonus: '+2🍯/ч' }
+    ];
+
+    function setRandomWeather() {
+      const idx = Math.floor(Math.random() * weatherOptions.length);
+      const w = weatherOptions[idx];
+      gameState.currentWeather = w;
+      weatherProfile.textContent = `🌦️ Погода: ${w.text} ${w.bonus}`;
+    }
+
+    // ====== МОДАЛЬНОЕ ОКНО ======
+    function showModal(title, bodyHTML, buttons) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = bodyHTML;
+      modalActions.innerHTML = '';
+      if (buttons && buttons.length) {
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = 'modal-btn' + (b.danger ? ' danger' : '');
+          btn.textContent = b.label;
+          btn.onclick = function() {
+            modalOverlay.classList.remove('open');
+            if (b.action) b.action();
+          };
+          modalActions.appendChild(btn);
+        });
+      } else {
+        const okBtn = document.createElement('button');
+        okBtn.className = 'modal-btn';
+        okBtn.textContent = 'ОК';
+        okBtn.onclick = function() { modalOverlay.classList.remove('open'); };
+        modalActions.appendChild(okBtn);
+      }
+      modalOverlay.classList.add('open');
+    }
+
+    // ====== ОБНОВЛЕНИЕ UI ======
+    function updateAllUI() {
+      updateNectarDisplay();
+      updateProfile();
+      updateGarden();
+      updateShop();
+      updateCross();
+      updateWateringCanUI();
+      updateSubscriptionUI();
+      setRandomWeather();
+    }
+
+    function updateNectarDisplay() {
+      const n = gameState.nectar;
+      gardenNectar.textContent = n;
+      shopNectar.textContent = n;
+      crossNectar.textContent = n;
+      profileNectar.textContent = n;
+      settingsNectar.textContent = n;
+      document.getElementById('statNectar').textContent = n;
+    }
+
+    function updateProfile() {
+      avatarDisplay.textContent = gameState.playerAvatar;
+      playerNameDisplay.textContent = gameState.playerName;
+      document.getElementById('statPlants').textContent = gameState.plants.length;
+      document.getElementById('statCrosses').textContent = gameState.crossCount;
+      document.getElementById('statDays').textContent = 0;
+      const subText = gameState.hasSubscription ? '🌿 Подписка: активна' : '🌿 Подписка: нет';
+      document.getElementById('subStatus').textContent = subText;
+      if (gameState.hasSubscription) {
+        avatarWrapper.classList.add('premium-ring');
+      } else {
+        avatarWrapper.classList.remove('premium-ring');
+      }
+    }
+
+    // ====== ЛЕЙКА ======
+    function getWateringCanDuration() {
+      return gameState.hasSubscription ? 1 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    }
+
+    function updateWateringCanUI() {
+      const now = Date.now();
+      const charges = gameState.wateringCanCharges;
+      chargesDisplay.textContent = charges;
+      if (charges === 0 && now >= gameState.wateringCanCooldown) {
+        gameState.wateringCanCharges = 10;
+        gameState.wateringCanCooldown = 0;
+        chargesDisplay.textContent = 10;
+        saveGame();
+      }
+      if (gameState.wateringCanCooldown > now) {
+        const remaining = Math.ceil((gameState.wateringCanCooldown - now) / 60000);
+        const hours = Math.floor(remaining / 60);
+        const mins = remaining % 60;
+        cooldownDisplay.textContent = `⏳ ${hours}ч ${mins}м`;
+        canStatus.textContent = '⏳ Перезарядка';
+        canStatus.className = 'can-status cooldown';
+      } else {
+        cooldownDisplay.textContent = '✅ Готова';
+        canStatus.textContent = '✅ Готова';
+        canStatus.className = 'can-status ready';
+      }
+    }
+
+    function isWateringCanReady() {
+      const now = Date.now();
+      if (gameState.wateringCanCharges === 0) {
+        if (now >= gameState.wateringCanCooldown) {
+          gameState.wateringCanCharges = 10;
+          gameState.wateringCanCooldown = 0;
+          saveGame();
+          return true;
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function useWateringCan() {
+      if (!isWateringCanReady()) return false;
+      gameState.wateringCanCharges--;
+      if (gameState.wateringCanCharges === 0) {
+        const duration = getWateringCanDuration();
+        gameState.wateringCanCooldown = Date.now() + duration;
+      }
+      updateWateringCanUI();
+      saveGame();
+      return true;
+    }
+
+    // ====== АВТОПОЛИВ ======
+    function startAutoWater() {
+      if (gameState.autoWaterInterval) clearInterval(gameState.autoWaterInterval);
+      if (!gameState.hasSubscription || !gameState.autoWaterEnabled) return;
+      gameState.autoWaterInterval = setInterval(() => {
+        if (!isWateringCanReady()) return;
+        const plantsToWater = gameState.plants.filter(p => p.stage !== 'flower');
+        if (plantsToWater.length === 0) return;
+        let watered = 0;
+        for (let p of plantsToWater) {
+          if (!isWateringCanReady()) break;
+          if (p.stage === 'flower') continue;
+          const growthAmount = Math.ceil(p.maxGrowth * 0.05);
+          p.growth = Math.min(p.maxGrowth, p.growth + growthAmount);
+          if (p.growth >= p.maxGrowth && p.stage !== 'flower') {
+            p.stage = 'flower';
+          }
+          gameState.nectar += 2;
+          useWateringCan();
+          watered++;
+        }
+        if (watered > 0) {
+          playSound('water');
+          updateNectarDisplay();
+          updateGarden();
+          updateWateringCanUI();
+          saveGame();
+        }
+      }, 15000);
+    }
+
+    function stopAutoWater() {
+      if (gameState.autoWaterInterval) {
+        clearInterval(gameState.autoWaterInterval);
+        gameState.autoWaterInterval = null;
+      }
+    }
+
+    // ====== САД ======
+    function getMaxPlants() {
+      return gameState.hasSubscription ? 6 : 5;
+    }
+
+    function updateGarden() {
+      const maxPlants = getMaxPlants();
+      const visiblePlants = gameState.plants.slice(0, maxPlants);
+      const totalPlants = gameState.plants.length;
+      const overflow = totalPlants > maxPlants ? totalPlants - maxPlants : 0;
+      gardenLimitInfo.textContent = `Грядок: ${visiblePlants.length} / ${maxPlants}${overflow > 0 ? ` (${overflow} растений ждут места)` : ''}`;
+
+      if (gameState.plants.length === 0) {
+        gardenContainer.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#98bba9; padding:30px;">Здесь пока пусто. Посадите растения в магазине!</div>`;
+        return;
+      }
+
+      let html = '';
+      visiblePlants.forEach(p => {
+        const progress = Math.min(100, Math.floor((p.growth / p.maxGrowth) * 100));
+        const isEpic = p.epic || false;
+        const isFlower = p.stage === 'flower';
+        html += `
+          <div class="garden-plant ${isEpic ? 'epic' : ''}" data-id="${p.id}">
+            ${isFlower ? '<div class="flower-badge">🌸</div>' : ''}
+            <div class="plant-icon">${p.icon}</div>
+            <div class="plant-name">${p.name}</div>
+            <div class="plant-progress"><div class="fill" style="width:${progress}%;"></div></div>
+            <div class="plant-status">${isFlower ? '🌺 Цветёт' : progress + '%'}</div>
+            ${isFlower
+              ? `<button class="action-btn harvest" data-id="${p.id}">💰 Забрать нектар</button>`
+              : `<button class="action-btn water-btn" data-id="${p.id}" ${!isWateringCanReady() ? 'disabled' : ''}>💧 Полить</button>`
+            }
+          </div>
+        `;
+      });
+      gardenContainer.innerHTML = html;
+
+      document.querySelectorAll('.water-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const id = parseInt(this.dataset.id);
+          waterPlant(id);
+        });
+      });
+
+      document.querySelectorAll('.harvest').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const id = parseInt(this.dataset.id);
+          harvestPlant(id);
+        });
+      });
+
+      if (gameState.hasSubscription) {
+        screenGarden.classList.add('garden-premium-bg');
+        appWrapper.classList.add('premium-bg');
+      } else {
+        screenGarden.classList.remove('garden-premium-bg');
+        appWrapper.classList.remove('premium-bg');
+      }
+      updateWateringCanUI();
+    }
+
+    // ====== ПОЛИВ ======
+    function waterPlant(id) {
+      const plant = gameState.plants.find(p => p.id === id);
+      if (!plant) return;
+      if (plant.stage === 'flower') {
+        showModal('🌺 Уже цветёт', '<div class="modal-text">Это растение уже зацвело! Соберите нектар.</div>');
+        return;
+      }
+      if (!isWateringCanReady()) {
+        showModal('💧 Лейка не готова', '<div class="modal-text">У лейки нет зарядов или она на перезарядке.</div>');
+        return;
+      }
+
+      const growthAmount = Math.ceil(plant.maxGrowth * 0.05);
+      plant.growth = Math.min(plant.maxGrowth, plant.growth + growthAmount);
+      playSound('water');
+
+      const iconEl = document.querySelector(`.garden-plant[data-id="${id}"] .plant-icon`);
+      if (iconEl) {
+        iconEl.classList.add('grow');
+        setTimeout(() => iconEl.classList.remove('grow'), 500);
+      }
+
+      gameState.nectar += 2;
+      updateNectarDisplay();
+
+      useWateringCan();
+
+      if (plant.growth >= plant.maxGrowth && plant.stage !== 'flower') {
+        plant.stage = 'flower';
+        playSound('flower');
+        showModal('🌸 Цветение!', `<div class="modal-text">${plant.icon} ${plant.name} зацвело! Соберите нектар кнопкой "Забрать нектар".</div>`);
+      }
+
+      updateGarden();
+      updateProfile();
+      updateWateringCanUI();
+      saveGame();
+    }
+
+    // ====== СБОР НЕКТАРА ======
+    function harvestPlant(id) {
+      const plant = gameState.plants.find(p => p.id === id);
+      if (!plant) return;
+      if (plant.stage !== 'flower') return;
+
+      const reward = plant.reward || 25;
+      gameState.nectar += reward;
+      playSound('harvest');
+
+      plant.stage = 'seed';
+      plant.growth = 0;
+
+      updateNectarDisplay();
+      updateGarden();
+      updateProfile();
+      saveGame();
+
+      showModal('💰 Нектар собран!', `<div class="modal-text">Вы получили +${reward}🍯 за ${plant.icon} ${plant.name}. Растение снова будет расти.</div>`);
+    }
+
+    // ====== МАГАЗИН ======
+    function updateShop() {
+      const shopData = {
+        ordinary: [
+          { name: 'Ромашка', icon: '🌼', price: 50, growTime: 2, nectarReward: 25 },
+          { name: 'Подсолнух', icon: '🌻', price: 80, growTime: 3, nectarReward: 40 },
+          { name: 'Кактус', icon: '🌵', price: 60, growTime: 4, nectarReward: 35 },
+          { name: 'Папоротник', icon: '🌿', price: 70, growTime: 3, nectarReward: 38 }
+        ],
+        rare: [
+          { name: 'Ночная роза', icon: '🌙', price: 300, growTime: 8, nectarReward: 180 },
+          { name: 'Светящийся мох', icon: '✨', price: 400, growTime: 10, nectarReward: 250 },
+          { name: 'Грибо-цветок', icon: '🍄', price: 350, growTime: 9, nectarReward: 210 },
+          { name: 'Ледяной тюльпан', icon: '❄️', price: 500, growTime: 12, nectarReward: 320 }
+        ],
+        legendary: [
+          { name: 'Лунный Баобаб', icon: '🌙', price: '$2.99', desc: '+15🍯/2ч офлайн' },
+          { name: 'Феникс-Орхидея', icon: '🔥', price: '$1.99', desc: 'Возрождение + анимация' },
+          { name: 'Вечная Снежинка', icon: '❄️', price: '$2.99', desc: 'Не вянет, х2 зимой' },
+          { name: 'Радужное Облако', icon: '🌈', price: '$3.99', desc: 'Поливает соседей' },
+          { name: 'Драконий Цветок', icon: '🐉', price: '$4.99', desc: 'х5 нектара при цветении' }
+        ],
+        nectarPack: [
+          { name: 'Горшочек', icon: '🍯', amount: 200, price: '$0.99' },
+          { name: 'Ведро', icon: '🍯🍯', amount: 500, price: '$1.99' },
+          { name: 'Бочка', icon: '🍯🍯🍯', amount: 1200, price: '$3.99' }
+        ]
+      };
+
+      let html = '';
+      html += `<div class="shop-section"><div class="section-title">🌱 Обычные семена</div>`;
+      shopData.ordinary.forEach(item => {
+        html += `
+          <div class="shop-item">
+            <div class="info">
+              <span class="name">${item.icon} ${item.name}</span>
+              <div class="sub"><span>⏳ ${item.growTime} м</span><span>➜ ${item.nectarReward}🍯</span></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="price">${item.price}🍯</span>
+              <button class="buy-btn shop-buy" data-name="${item.name}" data-icon="${item.icon}" data-price="${item.price}" data-grow="${item.growTime}" data-reward="${item.nectarReward}">Купить</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      html += `<div class="shop-section"><div class="section-title">🌿 Редкие семена</div>`;
+      shopData.rare.forEach(item => {
+        html += `
+          <div class="shop-item" style="border-color:#b8865b;">
+            <div class="info">
+              <span class="name">${item.icon} ${item.name}</span>
+              <div class="sub"><span>⏳ ${item.growTime} м</span><span>➜ ${item.nectarReward}🍯</span></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="price">${item.price}🍯</span>
+              <button class="buy-btn shop-buy" data-name="${item.name}" data-icon="${item.icon}" data-price="${item.price}" data-grow="${item.growTime}" data-reward="${item.nectarReward}">Купить</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      html += `<div class="shop-section"><div class="section-title">🔮 Легендарные <span style="font-weight:400;font-size:13px;color:#b8865b;">💎 донат</span></div>`;
+      shopData.legendary.forEach(item => {
+        html += `
+          <div class="legendary-item">
+            <div class="info">
+              <span class="name">${item.icon} ${item.name}</span>
+              <div class="sub" style="color:#b8d5c2;">${item.desc}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="price">${item.price}</span>
+              <button class="buy-btn shop-buy" data-legendary="true">Купить</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      html += `<div class="shop-section"><div class="section-title">🍯 Нектар за деньги</div>`;
+      shopData.nectarPack.forEach(item => {
+        html += `
+          <div class="shop-item">
+            <div class="info">
+              <span class="name">${item.icon} ${item.name}</span>
+              <div class="sub">${item.amount} нектара</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="price">${item.price}</span>
+              <button class="buy-btn shop-buy" data-nectar-pack="${item.amount}" style="background:#7d8f6b; box-shadow:0 3px 0 #4a5a3e;">Купить</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      shopContainer.innerHTML = html;
+
+      document.querySelectorAll('.shop-buy').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          playSound('click');
+
+          if (this.dataset.legendary) {
+            showModal('💎 Легендарное растение', '<div class="modal-text">Это растение доступно только за реальные деньги (демо-режим).<br>В полной версии будет доступна покупка за $.</div>');
+            return;
+          }
+
+          if (this.dataset.nectarPack) {
+            const amount = parseInt(this.dataset.nectarPack);
+            showModal('🍯 Покупка нектара', `<div class="modal-text">Вы получаете ${amount}🍯 за реальные деньги (демо).</div>`, [{ label: 'ОК', action: () => { gameState.nectar += amount; updateNectarDisplay(); updateProfile(); updateGarden(); saveGame(); } }]);
+            return;
+          }
+
+          const name = this.dataset.name;
+          const icon = this.dataset.icon;
+          const price = parseInt(this.dataset.price);
+          const growTime = parseInt(this.dataset.grow);
+          const reward = parseInt(this.dataset.reward);
+
+          const maxPlants = getMaxPlants();
+          if (gameState.plants.length >= maxPlants) {
+            showModal('❌ Нет места', `<div class="modal-text">У вас уже ${maxPlants} растений. Больше нет свободных грядок!<br>Купите подписку для +1 грядки.</div>`);
+            return;
+          }
+
+          if (gameState.nectar < price) {
+            showModal('Не хватает нектара', `<div class="modal-text">Для покупки ${name} нужно ${price}🍯, у вас ${gameState.nectar}🍯</div>`);
+            return;
+          }
+          gameState.nectar -= price;
+          updateNectarDisplay();
+          gameState.plants.push({
+            id: ++gameState.plantIdCounter,
+            name, icon,
+            growth: 0,
+            maxGrowth: growTime,
+            stage: 'seed',
+            reward: reward
+          });
+          updateProfile();
+          updateGarden();
+          saveGame();
+          showModal('🌱 Успех!', `<div class="modal-text">Вы посадили ${icon} ${name}!</div>`);
+        });
+      });
+    }
+
+    // ====== СКРЕЩИВАНИЕ ======
+    function updateCross() {
+      let html = '';
+      crossRecipes.forEach((recipe, index) => {
+        const parent1 = recipe.parents[0];
+        const parent2 = recipe.parents[1];
+        const resultName = recipe.result.name;
+        const resultIcon = recipe.result.icon;
+        const chancePercent = Math.round(recipe.chance * 100);
+        const reward = recipe.reward;
+        const growMinutes = recipe.growMinutes;
+        const hasParent1 = gameState.plants.some(p => p.name === parent1);
+        const hasParent2 = gameState.plants.some(p => p.name === parent2);
+        const canCross = hasParent1 && hasParent2;
+
+        html += `
+          <div class="cross-card" data-index="${index}">
+            <div class="top">
+              <div class="info">
+                <div class="name">${resultIcon} ${resultName}</div>
+                <div class="recipe">${parent1} + ${parent2}</div>
+                <div class="bonus">⭐ даёт ${reward}🍯</div>
+                <div class="chance">Шанс: ${chancePercent}%</div>
+                <div class="grow-time">⏳ ${growMinutes} м</div>
+              </div>
+              <button class="cross-btn" data-index="${index}" ${!canCross ? 'disabled' : ''}>
+                ${canCross ? 'Скрестить' : '❌ Нет растений'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      crossContainer.innerHTML = html;
+
+      document.querySelectorAll('.cross-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const index = parseInt(this.dataset.index);
+          const recipe = crossRecipes[index];
+          const parent1 = recipe.parents[0];
+          const parent2 = recipe.parents[1];
+          const result = recipe.result;
+          const chance = recipe.chance;
+          const reward = recipe.reward;
+          const growMinutes = recipe.growMinutes;
+
+          const idx1 = gameState.plants.findIndex(p => p.name === parent1);
+          const idx2 = gameState.plants.findIndex(p => p.name === parent2);
+          if (idx1 === -1 || idx2 === -1) {
+            showModal('Ошибка', '<div class="modal-text">Не хватает родительских растений для скрещивания.</div>');
+            return;
+          }
+
+          if (idx1 > idx2) {
+            gameState.plants.splice(idx1, 1);
+            gameState.plants.splice(idx2, 1);
+          } else {
+            gameState.plants.splice(idx2, 1);
+            gameState.plants.splice(idx1, 1);
+          }
+
+          const success = Math.random() < chance;
+          playSound('click');
+
+          if (success) {
+            const maxPlants = getMaxPlants();
+            if (gameState.plants.length >= maxPlants) {
+              showModal('❌ Нет места', `<div class="modal-text">У вас уже ${maxPlants} растений. Освободите место перед скрещиванием.</div>`);
+              return;
+            }
+            gameState.plants.push({
+              id: ++gameState.plantIdCounter,
+              name: result.name,
+              icon: result.icon,
+              growth: 0,
+              maxGrowth: growMinutes,
+              stage: 'seed',
+              reward: reward,
+              epic: true
+            });
+            gameState.crossCount++;
+            updateProfile();
+            updateCross();
+            updateGarden();
+            saveGame();
+            showModal('✨ Успех!', `<div class="modal-text">Вы получили ${result.icon} ${result.name}!<br>Растёт ${growMinutes} м, даст <strong>${reward}🍯</strong> при цветении.</div>`);
+          } else {
+            updateProfile();
+            updateCross();
+            updateGarden();
+            saveGame();
+            showModal('💔 Неудача', '<div class="modal-text">Скрещивание не удалось! Родительские растения погибли.</div>');
+          }
+          updateNectarDisplay();
+        });
+      });
+    }
+
+    // ====== ПОДПИСКА ======
+    function updateSubscriptionUI() {
+      const btn = document.getElementById('subscribeBtn');
+      if (gameState.hasSubscription) {
+        btn.textContent = 'Активна';
+        btn.style.background = '#4c8b6b';
+        btn.style.boxShadow = '0 3px 0 #23523b';
+        btn.disabled = true;
+        if (gameState.autoWaterEnabled) {
+          startAutoWater();
+        }
+      } else {
+        btn.textContent = 'Оформить';
+        btn.style.background = '#f5c542';
+        btn.style.boxShadow = '0 3px 0 #b88f2a';
+        btn.disabled = false;
+        stopAutoWater();
+        document.getElementById('autowaterToggle').classList.remove('active');
+        gameState.autoWaterEnabled = false;
+      }
+    }
+
+    document.getElementById('subscribeBtn').addEventListener('click', function() {
+      if (gameState.hasSubscription) {
+        showModal('👑 Уже подписаны', '<div class="modal-text">У вас активна подписка «Садовник Плюс».</div>');
+        return;
+      }
+      gameState.hasSubscription = true;
+      updateProfile();
+      updateGarden();
+      updateSubscriptionUI();
+      saveGame();
+      showModal('👑 Поздравляем!', '<div class="modal-text">Вы оформили «Садовник Плюс»!<br>Лейка заряжается 1 час, добавлена 6 грядка, эксклюзивный фон активирован.</div>');
+    });
+
+    // ====== НАСТРОЙКИ ======
+    function setupSettings() {
+      nightToggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.toggle('active');
+        appWrapper.classList.toggle('night-mode');
+      });
+
+      autowaterToggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (!gameState.hasSubscription) {
+          showModal('🔒 Требуется подписка', '<div class="modal-text">Автополив доступен только с премиум подпиской «Садовник Плюс».</div>');
+          return;
+        }
+        this.classList.toggle('active');
+        gameState.autoWaterEnabled = this.classList.contains('active');
+        if (gameState.autoWaterEnabled) {
+          startAutoWater();
+        } else {
+          stopAutoWater();
+        }
+        saveGame();
+      });
+
+      notifyToggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (!gameState.hasSubscription && this.classList.contains('active')) {
+          showModal('🔒 Требуется подписка', '<div class="modal-text">Отключение уведомлений доступно только с премиум подпиской «Садовник Плюс».</div>');
+          return;
+        }
+        this.classList.toggle('active');
+      });
+
+      document.querySelectorAll('.toggle:not(#nightToggle):not(#autowaterToggle):not(#notifyToggle)').forEach(toggle => {
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          this.classList.toggle('active');
+        });
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', function() {
+        showModal('🚪 Выход из аккаунта', '<div class="modal-text">Вы точно хотите выйти из аккаунта?</div>', [
+          { label: 'Отмена', danger: false },
+          { label: 'Выйти', danger: true, action: () => {
+            hideAllScreens();
+            mainMenu.style.display = 'flex';
+            showModal('👋 До свидания!', '<div class="modal-text">Вы вышли из аккаунта.</div>');
+          }}
+        ]);
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', function() {
+        saveGame();
+        showModal('💾 Сохранено', '<div class="modal-text">Прогресс сохранён в localStorage.</div>');
+      });
+
+      devUnlockBtn.addEventListener('click', function() {
+        const legendaryPlants = [
+          { name: 'Лунный Баобаб', icon: '🌙', reward: 150 },
+          { name: 'Феникс-Орхидея', icon: '🔥', reward: 200 },
+          { name: 'Вечная Снежинка', icon: '❄️', reward: 250 },
+          { name: 'Радужное Облако', icon: '🌈', reward: 300 },
+          { name: 'Драконий Цветок', icon: '🐉', reward: 500 }
+        ];
+
+        let added = 0;
+        const maxPlants = getMaxPlants();
+        for (let plant of legendaryPlants) {
+          const exists = gameState.plants.some(p => p.name === plant.name);
+          if (!exists && gameState.plants.length < maxPlants) {
+            gameState.plants.push({
+              id: ++gameState.plantIdCounter,
+              name: plant.name,
+              icon: plant.icon,
+              growth: 0,
+              maxGrowth: 5,
+              stage: 'seed',
+              reward: plant.reward,
+              epic: true,
+              legendary: true
+            });
+            added++;
+          }
+        }
+
+        if (added === 0) {
+          showModal('🔓 Разблокировка', '<div class="modal-text">Все легендарные растения уже есть в саду или нет свободных грядок.</div>');
+        } else {
+          gameState.nectar += 1000;
+          updateNectarDisplay();
+          updateGarden();
+          updateProfile();
+          saveGame();
+          showModal('🔓 Разблокировано!', `<div class="modal-text">Добавлено ${added} легендарных растений!<br>Вы также получили +1000🍯 для тестов.</div>`);
+          playSound('flower');
+        }
+      });
+    }
+
+    // ====== РЕДАКТИРОВАНИЕ ПРОФИЛЯ ======
+    function openProfileEditor() {
+      const avatarOptions = ['🌱', '🌿', '🌺', '🌸', '🌻', '🌼', '🌷', '🌹', '🌾', '🍀', '🌳', '🍃', '💐', '🌵', '🎋', '🌲', '🍁', '🌾'];
+      let avatarGridHTML = '<div class="avatar-grid">';
+      avatarOptions.forEach(av => {
+        const selected = av === gameState.playerAvatar ? ' selected' : '';
+        avatarGridHTML += `<span class="avatar-option${selected}" data-avatar="${av}">${av}</span>`;
+      });
+      avatarGridHTML += '</div>';
+
+      const bodyHTML = `
+        <div class="modal-text">Выберите аватар и введите никнейм:</div>
+        ${avatarGridHTML}
+        <input class="modal-input" id="nameInput" type="text" value="${gameState.playerName}" placeholder="Ваш никнейм" maxlength="20">
+      `;
+
+      showModal('👤 Редактировать профиль', bodyHTML, [
+        { label: 'Сохранить', action: () => {
+          const nameInput = document.getElementById('nameInput');
+          const selectedAvatar = document.querySelector('.avatar-option.selected');
+          let newName = nameInput ? nameInput.value.trim() : gameState.playerName;
+          if (!newName) {
+            showModal('Ошибка', '<div class="modal-text">Никнейм не может быть пустым.</div>');
+            return;
+          }
+          const forbidden = ['хуй', 'пизд', 'бля', 'ебан', 'залуп', 'мудак', 'гандон', 'сука', 'шлюх', 'пидор', 'лох', 'дебил', 'идиот', 'урод'];
+          let lower = newName.toLowerCase();
+          for (let word of forbidden) {
+            if (lower.includes(word)) {
+              showModal('❌ Недопустимый никнейм', '<div class="modal-text">Никнейм содержит запрещённые символы.</div>');
+              return;
+            }
+          }
+          if (selectedAvatar) {
+            gameState.playerAvatar = selectedAvatar.dataset.avatar;
+          }
+          gameState.playerName = newName;
+          updateProfile();
+          saveGame();
+          modalOverlay.classList.remove('open');
+          showModal('✅ Обновлено', '<div class="modal-text">Аватар и никнейм успешно изменены!</div>');
+        }},
+        { label: 'Отмена', danger: false, action: () => {
+          modalOverlay.classList.remove('open');
+        }}
+      ]);
+
+      setTimeout(() => {
+        document.querySelectorAll('.avatar-option').forEach(el => {
+          el.addEventListener('click', function() {
+            document.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+            this.classList.add('selected');
+          });
+        });
+      }, 50);
+    }
+
+    editProfileBtn.addEventListener('click', openProfileEditor);
+
+    // ====== НАВИГАЦИЯ ======
+    function hideAllScreens() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    }
+
+    function showScreen(screenId) {
+      hideAllScreens();
+      mainMenu.style.display = 'none';
+      document.getElementById(screenId).classList.add('active');
+      if (screenId === 'screenGarden') {
+        updateGarden();
+        updateWateringCanUI();
+      }
+      if (screenId === 'screenCross') {
+        updateCross();
+      }
+      updateNectarDisplay();
+    }
+
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const screen = this.dataset.screen;
+        if (screen === 'shop') showScreen('screenShop');
+        else if (screen === 'cross') showScreen('screenCross');
+        else if (screen === 'profile') showScreen('screenProfile');
+        else if (screen === 'settings') showScreen('screenSettings');
+        playSound('click');
+      });
+    });
+
+    document.querySelectorAll('.back-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        hideAllScreens();
+        mainMenu.style.display = 'flex';
+        playSound('click');
+      });
+    });
+
+    playBtn.addEventListener('click', function() {
+      showScreen('screenGarden');
+      playSound('click');
+    });
+
+    // ====== ИНИЦИАЛИЗАЦИЯ ======
+    setRandomWeather();
+    setupSettings();
+
+    if (gameState.plants.length === 0) {
+      const starterPlants = [
+        { name: 'Ромашка', icon: '🌼', grow: 1, max: 2, reward: 25 },
+        { name: 'Подсолнух', icon: '🌻', grow: 1, max: 3, reward: 40 },
+        { name: 'Кактус', icon: '🌵', grow: 1, max: 4, reward: 35 },
+        { name: 'Папоротник', icon: '🌿', grow: 1, max: 3, reward: 38 },
+        { name: 'Звёздный лотос', icon: '⭐', grow: 1, max: 4, reward: 420, epic: true }
+      ];
+      starterPlants.forEach(p => {
+        gameState.plants.push({
+          id: ++gameState.plantIdCounter,
+          name: p.name,
+          icon: p.icon,
+          growth: p.grow,
+          maxGrowth: p.max,
+          stage: 'seed',
+          reward: p.reward,
+          epic: p.epic || false
+        });
+      });
+      gameState.plants[0].stage = 'flower';
+      gameState.plants[0].growth = gameState.plants[0].maxGrowth;
+      gameState.wateringCanCharges = 10;
+      gameState.wateringCanCooldown = 0;
+      saveGame();
+    }
+
+    if (gameState.hasSubscription && gameState.autoWaterEnabled) {
+      startAutoWater();
+      document.getElementById('autowaterToggle').classList.add('active');
+    }
+
+    setInterval(() => {
+      updateWateringCanUI();
+      updateGarden();
+    }, 10000);
+
+    updateAllUI();
+    document.getElementById('mainMenu').style.display = 'flex';
+  })();
+</script>
+</body>
+</html>
